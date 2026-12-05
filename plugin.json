@@ -1,0 +1,15 @@
+{
+  "name": "Deck Assistant for Claude",
+  "author": "SteamDeckClaudePlugin contributors",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": [
+      "ai",
+      "assistant",
+      "chat"
+    ],
+    "description": "Unofficial. Ask Claude about the game you're playing, right from the Quick Access Menu. Attach a screenshot and keep a chat history for each game.",
+    "image": "https://opengraph.githubassets.com/1/SteamDeckHomebrew/PluginLoader"
+  }
+}
