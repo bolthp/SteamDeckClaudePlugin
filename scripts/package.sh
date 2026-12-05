@@ -20,7 +20,8 @@ cp -r py_modules "$DEST/py_modules"
 find "$DEST" -name '__pycache__' -type d -prune -exec rm -rf {} +
 
 mkdir -p out
-ZIP="out/${NAME}-${VERSION}.zip"
+# Stable file name, so releases/latest/download/<name>.zip always points at the newest build.
+ZIP="out/${NAME}.zip"
 rm -f "$ZIP"
 (cd "$STAGE" && python3 -m zipfile -c "$OLDPWD/$ZIP" "$NAME")
-echo "Built $ZIP"
+echo "Built $ZIP (version $VERSION)"

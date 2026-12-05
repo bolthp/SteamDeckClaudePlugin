@@ -1,0 +1,19 @@
+Unofficial Decky Loader plugin: ask Claude about the game you're playing, right from the Steam Deck Quick Access Menu.
+
+**Install:** Decky → Settings → Developer → *Install Plugin from URL*:
+`https://github.com/bolthp/SteamDeckClaudePlugin/releases/latest/download/deck-assistant-for-claude.zip`
+(or download the zip below and use *Install Plugin from ZIP File*). Setup guide: see the README.
+
+### What's in this version
+- Chat with Claude in the Quick Access Menu, with streamed answers and a Stop button
+- 📷 Send with screenshot: attach the current game frame
+- Claude is told which game is running
+- Chat history per game, kept across reboots
+- Enter your API key from your phone via QR code, with no typing on the Deck
+- Settings: model (Opus 5.5 / Sonnet 5.5 / Haiku 5.5), reasoning effort, game context
+
+### Known limitations
+- Early release: not yet tested on many Decks. Please report issues.
+- Screenshot capture depends on gamescope/PipeWire. Use *Test screenshot* in the settings, and Steam + R1 as a fallback.
+- Entering the key from your phone sends it over your local network without HTTPS. Use it on your home Wi-Fi only.
+- Requires a Claude API key from platform.claude.com. API usage is billed separately from claude.ai subscriptions.

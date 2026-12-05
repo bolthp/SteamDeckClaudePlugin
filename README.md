@@ -41,9 +41,14 @@ Use a key for this Deck only. You can revoke it in the Console at any time witho
 
 The plugin is not in the Decky store yet, so install it manually:
 
-1. Download `deck-assistant-for-claude-<version>.zip` from the releases (or the CI artifact) to your Deck.
-2. In Game Mode, open Decky (`…` button → plug icon) → ⚙ **Settings** → **General** → enable **Developer mode**.
-3. Go to **Developer** → **Install plugin from ZIP** and pick the downloaded file.
+1. In Game Mode, open Decky (`…` button → plug icon) → ⚙ **Settings** → **General** → enable **Developer mode**.
+2. Go to **Developer** → **Install Plugin from URL** and enter:
+   ```
+   https://github.com/bolthp/SteamDeckClaudePlugin/releases/latest/download/deck-assistant-for-claude.zip
+   ```
+   This link always points to the newest release.
+3. Or download `deck-assistant-for-claude.zip` from [Releases](https://github.com/bolthp/SteamDeckClaudePlugin/releases),
+   copy it to the Deck, and use **Install Plugin from ZIP File**.
 
 ### 3. Enter the key from your phone
 
@@ -115,7 +120,7 @@ pnpm build                    # frontend → dist/index.js
 python3 -m pip install -r requirements-dev.txt
 python3 -m pytest -q          # backend tests (API is mocked, no real calls)
 ./scripts/vendor_deps.sh      # vendor the `anthropic` SDK into py_modules/ for the Deck
-./scripts/package.sh          # → out/deck-assistant-for-claude-<version>.zip
+./scripts/package.sh          # → out/deck-assistant-for-claude.zip
 ```
 
 Layout:
