@@ -14,8 +14,9 @@ export function ChatPanel() {
 
   const submit = (withScreenshot: boolean) => {
     if (busy) return;
+    const loaded = chat.conversation !== null;
     store.send(input, withScreenshot);
-    setInput("");
+    if (loaded) setInput("");
   };
 
   const game = chat.conversation?.game;

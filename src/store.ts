@@ -53,6 +53,14 @@ async function refresh(convId: string) {
 }
 
 export async function openCurrent() {
+  try {
+    await openCurrentInner();
+  } catch (e) {
+    set({ error: `Plugin backend error: ${e}` });
+  }
+}
+
+async function openCurrentInner() {
   if (state.conversation) {
     // Switch to the running game's conversation if the game changed.
     const game = currentGame();
@@ -86,7 +94,12 @@ export async function forget(id?: string) {
 
 export async function send(text: string, withScreenshot: boolean) {
   const conv = state.conversation;
-  if (!conv || state.requestId || (!text.trim() && !withScreenshot)) return;
+  if (!conv) {
+    // The conversation never loaded (backend error); retry so the user sees why.
+    await openCurrent();
+    return;
+  }
+  if (state.requestId || (!text.trim() && !withScreenshot)) return;
   const prompt = text.trim() || "What's happening on this screen? What should I do next?";
   // Optimistically show the user's message.
   const optimistic: api.StoredMessage = {

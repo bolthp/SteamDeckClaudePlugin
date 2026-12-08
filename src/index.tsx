@@ -38,15 +38,18 @@ const iconButton: React.CSSProperties = {
 };
 
 function TitleView() {
+  const v = useView();
+  const active = (target: View): React.CSSProperties =>
+    v === target ? { ...iconButton, background: "rgba(217, 119, 87, 0.6)" } : iconButton;
   return (
     <Focusable style={{ display: "flex", alignItems: "center", width: "100%", gap: 6 }}>
       <div className={staticClasses.Title} style={{ flex: 1 }}>
         Deck Assistant
       </div>
-      <DialogButton style={iconButton} onClick={() => setView(view === "history" ? "chat" : "history")}>
+      <DialogButton style={active("history")} onClick={() => setView(v === "history" ? "chat" : "history")}>
         <FaHistory />
       </DialogButton>
-      <DialogButton style={iconButton} onClick={() => setView(view === "settings" ? "chat" : "settings")}>
+      <DialogButton style={active("settings")} onClick={() => setView(v === "settings" ? "chat" : "settings")}>
         <FaCog />
       </DialogButton>
     </Focusable>
@@ -55,6 +58,8 @@ function TitleView() {
 
 function Content() {
   const v = useView();
+  // Reopening the Quick Access Menu always starts on the chat, not on the last screen.
+  useEffect(() => () => setView("chat"), []);
   if (v === "settings") return <SettingsPanel onClose={() => setView("chat")} />;
   if (v === "history") return <HistoryPanel onClose={() => setView("chat")} />;
   return <ChatPanel />;

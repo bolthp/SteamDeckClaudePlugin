@@ -1,6 +1,7 @@
 import asyncio
 import os
 import pwd
+import sys
 import uuid
 from typing import Any, Optional
 
@@ -41,7 +42,7 @@ class Plugin:
         self.history = HistoryStore(decky.DECKY_PLUGIN_SETTINGS_DIR)
         self.tasks = {}
         self.pairing = None
-        decky.logger.info("Deck Assistant loaded")
+        decky.logger.info("Deck Assistant loaded (Python %s)", sys.version.split()[0])
 
     async def _unload(self):
         for task in self.tasks.values():
