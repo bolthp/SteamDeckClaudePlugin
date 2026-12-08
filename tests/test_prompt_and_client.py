@@ -143,3 +143,22 @@ async def test_check_key():
     assert await check_key("k", "claude-opus-5-5", client=client_with(handler_for(200))) is None
     assert "rejected" in await check_key("k", "claude-opus-5-5", client=client_with(handler_for(401)))
     assert "no access" in await check_key("k", "claude-opus-5-5", client=client_with(handler_for(403)))
+
+
+@pytest.mark.asyncio
+async def test_sdk_that_fails_to_load_is_reported(monkeypatch):
+    """A Decky Python without matching native modules must give a readable error, not a dead plugin."""
+    import sys
+
+    from claude_deck.claude_client import check_key
+
+    monkeypatch.setitem(sys.modules, "anthropic", None)  # makes `import anthropic` raise ImportError
+
+    async def on_text(_):
+        pass
+
+    with pytest.raises(ChatError) as e:
+        await stream_chat("k", build_request("claude-haiku-5-5", "low", "s", []), on_text)
+    assert e.value.code == "sdk"
+    assert "failed to load" in e.value.message
+    assert "failed to load" in await check_key("k", "claude-opus-5-5")

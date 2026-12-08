@@ -1,7 +1,11 @@
-from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable, Optional
+from __future__ import annotations
 
-import anthropic
+import sys
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any, Awaitable, Callable, Optional
+
+if TYPE_CHECKING:
+    import anthropic
 
 MAX_TOKENS = 16000
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -23,6 +27,18 @@ class ChatError(Exception):
         super().__init__(message)
         self.code = code
         self.message = message
+
+
+def _sdk():
+    """Import the SDK lazily, so settings and history keep working if it fails to load
+    (for example, a Decky Loader whose Python has no matching native modules)."""
+    try:
+        import anthropic
+
+        return anthropic
+    except Exception as e:
+        py = ".".join(map(str, sys.version_info[:2]))
+        raise ChatError("sdk", f"Claude SDK failed to load on Python {py}: {e}") from e
 
 
 def build_request(model: str, effort: str, system: str, messages: list[dict[str, Any]]) -> dict[str, Any]:
@@ -48,6 +64,7 @@ async def stream_chat(
 ) -> ChatResult:
     if not api_key and client is None:
         raise ChatError("no_api_key", "Add your Claude API key in the plugin settings.")
+    anthropic = _sdk()
     client = client or anthropic.AsyncAnthropic(api_key=api_key)
     try:
         async with client.beta.messages.stream(**request) as stream:
@@ -79,6 +96,10 @@ async def check_key(
     api_key: str, model: str, client: Optional[anthropic.AsyncAnthropic] = None
 ) -> Optional[str]:
     """Check a key with a free Models API call. Returns an error message, or None if it works."""
+    try:
+        anthropic = _sdk()
+    except ChatError as e:
+        return e.message
     client = client or anthropic.AsyncAnthropic(api_key=api_key, max_retries=1, timeout=15)
     try:
         await client.models.retrieve(model)

@@ -29,14 +29,39 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const [settings, setSettings] = useState<api.PublicSettings | null>(null);
   const [keyInput, setKeyInput] = useState("");
   const [showManual, setShowManual] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.getSettings().then(setSettings);
+    api
+      .getSettings()
+      .then(setSettings)
+      .catch((e) => setLoadError(String(e)));
   }, []);
 
-  const save = async (patch: api.SettingsPatch) => setSettings(await api.saveSettings(patch));
+  const save = async (patch: api.SettingsPatch) => {
+    try {
+      setSettings(await api.saveSettings(patch));
+    } catch (e) {
+      toaster.toast({ title: "Deck Assistant", body: `Couldn't save: ${e}` });
+    }
+  };
 
-  if (!settings) return null;
+  if (!settings) {
+    return (
+      <PanelSection title="Settings">
+        <PanelSectionRow>
+          <div style={{ fontSize: 13, color: loadError ? "#ff8a80" : undefined, opacity: loadError ? 1 : 0.7 }}>
+            {loadError ? `Plugin backend error: ${loadError}` : "Loading…"}
+          </div>
+        </PanelSectionRow>
+        <PanelSectionRow>
+          <ButtonItem layout="below" onClick={onClose}>
+            ← Back to chat
+          </ButtonItem>
+        </PanelSectionRow>
+      </PanelSection>
+    );
+  }
 
   return (
     <PanelSection title="Settings">
