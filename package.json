@@ -1,6 +1,6 @@
 {
   "name": "deck-assistant-for-claude",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Unofficial Decky Loader plugin: chat with Claude from the Steam Deck Quick Access Menu",
   "type": "module",
   "scripts": {

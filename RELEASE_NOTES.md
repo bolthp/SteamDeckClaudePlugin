@@ -4,6 +4,9 @@ Unofficial Decky Loader plugin: ask Claude about the game you're playing, right 
 `https://github.com/bolthp/SteamDeckClaudePlugin/releases/latest/download/deck-assistant-for-claude.zip`
 (or download the zip below and use *Install Plugin from ZIP File*). Setup guide: see the README.
 
+### Changed in 0.1.2
+- `package.json` now declares the repository, so plugin managers such as DeckyHub can verify the install and offer updates.
+
 ### Fixed in 0.1.1
 - The plugin did nothing on Decky Loader versions whose Python is not 3.14 (empty settings, messages not sent). Native modules now ship for Python 3.11 to 3.14.
 - If the plugin backend fails, the settings and chat now show the error instead of an empty screen.
