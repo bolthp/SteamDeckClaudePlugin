@@ -134,14 +134,23 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           layout="below"
           onClick={async () => {
             const r = await api.testScreenshot(currentGame());
+            const size = r.width && r.height ? `${r.width}×${r.height}, ` : "";
             toaster.toast({
               title: "Screenshot test",
-              body: r.ok ? `Works (${r.source}, ${Math.round((r.bytes ?? 0) / 1024)} KB)` : `Failed: ${r.error}`,
+              body: r.ok ? `Works (${r.source}, ${size}${Math.round((r.bytes ?? 0) / 1024)} KB)` : `Failed: ${r.error}`,
             });
           }}
         >
           Test screenshot
         </ButtonItem>
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <ToggleField
+          label="Demo mode"
+          description="Canned replies, no API calls. For testing."
+          checked={settings.demo_mode}
+          onChange={(v) => save({ demo_mode: v })}
+        />
       </PanelSectionRow>
       <PanelSectionRow>
         <ButtonItem

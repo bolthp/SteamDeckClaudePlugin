@@ -35,6 +35,7 @@ export interface PublicSettings {
   model: string;
   effort: string;
   attach_game_context: boolean;
+  demo_mode: boolean;
   models: string[];
   efforts: string[];
 }
@@ -44,6 +45,7 @@ export interface SettingsPatch {
   model?: string;
   effort?: string;
   attach_game_context?: boolean;
+  demo_mode?: boolean;
 }
 
 export const getSettings = callable<[], PublicSettings>("get_settings");
@@ -70,5 +72,5 @@ export const stopPairing = callable<[], void>("stop_pairing");
 
 export const testScreenshot = callable<
   [game: Game | null],
-  { ok: boolean; source?: string; bytes?: number; error?: string }
+  { ok: boolean; source?: string; bytes?: number; width?: number | null; height?: number | null; error?: string }
 >("test_screenshot");

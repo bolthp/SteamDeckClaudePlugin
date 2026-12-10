@@ -9,6 +9,7 @@ import decky  # provided by Decky Loader at runtime
 
 from claude_deck import screenshot
 from claude_deck.claude_client import ChatError, build_request, check_key, stream_chat
+from claude_deck.demo import stream_demo
 from claude_deck.pairing import PairingServer, lan_ip
 from claude_deck.history import HistoryStore
 from claude_deck.prompt import build_messages, build_system
@@ -142,14 +143,13 @@ class Plugin:
         self, request_id: str, conv_id: str, text: str, attach: bool, game: Optional[dict[str, Any]]
     ) -> None:
         try:
-            image = None
+            shot = None
             if attach:
                 await decky.emit("claude_status", request_id, "screenshot")
                 try:
                     shot = await screenshot.capture(
                         decky.DECKY_USER_HOME, _user_uid(), game["appid"] if game else None, decky.logger
                     )
-                    image = shot.as_image()
                 except screenshot.ScreenshotError as e:
                     decky.logger.warning("Screenshot failed: %s", e)
                     raise ChatError(
@@ -157,20 +157,23 @@ class Plugin:
                         "Couldn't take a screenshot. Take one with Steam + R1 and try again.",
                     )
 
-            self.history.append(conv_id, "user", text, has_image=image is not None)
+            self.history.append(conv_id, "user", text, has_image=shot is not None)
             conv = self.history.get(conv_id)
             request = build_request(
                 self.settings.get("model"),
                 self.settings.get("effort"),
                 build_system(game or conv.get("game"), self.settings.get("attach_game_context")),
-                build_messages(conv["messages"], image),
+                build_messages(conv["messages"], shot.as_image() if shot else None),
             )
             await decky.emit("claude_status", request_id, "thinking")
 
             async def on_text(chunk: str) -> None:
                 await decky.emit("claude_delta", request_id, chunk)
 
-            result = await stream_chat(self.settings.get("api_key"), request, on_text)
+            if self.settings.get("demo_mode"):
+                result = await stream_demo(text, shot, on_text)
+            else:
+                result = await stream_chat(self.settings.get("api_key"), request, on_text)
 
             if result.stop_reason == "refusal":
                 raise ChatError("refusal", "Claude declined to answer this request.")
@@ -195,6 +198,12 @@ class Plugin:
             shot = await screenshot.capture(
                 decky.DECKY_USER_HOME, _user_uid(), game["appid"] if game else None, decky.logger
             )
-            return {"ok": True, "source": shot.source, "bytes": len(shot.data_b64) * 3 // 4}
+            return {
+                "ok": True,
+                "source": shot.source,
+                "bytes": len(shot.data_b64) * 3 // 4,
+                "width": shot.width,
+                "height": shot.height,
+            }
         except screenshot.ScreenshotError as e:
             return {"ok": False, "error": str(e)}

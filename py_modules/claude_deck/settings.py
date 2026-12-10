@@ -11,6 +11,7 @@ DEFAULTS: dict[str, Any] = {
     "model": "claude-opus-5-5",
     "effort": "low",
     "attach_game_context": True,
+    "demo_mode": False,
 }
 
 
@@ -33,6 +34,7 @@ class Settings:
             "model": self.data["model"],
             "effort": self.data["effort"],
             "attach_game_context": bool(self.data["attach_game_context"]),
+            "demo_mode": bool(self.data["demo_mode"]),
             "models": MODELS,
             "efforts": EFFORTS,
         }
@@ -46,6 +48,8 @@ class Settings:
             self.data["effort"] = patch["effort"]
         if "attach_game_context" in patch:
             self.data["attach_game_context"] = bool(patch["attach_game_context"])
+        if "demo_mode" in patch:
+            self.data["demo_mode"] = bool(patch["demo_mode"])
         write_json(self.path, self.data)
         try:
             os.chmod(self.path, 0o600)

@@ -115,8 +115,8 @@ def test_steam_screenshot_fallback(tmp_path):
     new.write_bytes(b"new")
     os.utime(old, (time.time() - 100, time.time() - 100))
     assert screenshot.newest_steam_screenshot(str(tmp_path), 620) == str(new)
-    shot = screenshot._steam_screenshot(str(tmp_path), 620)
-    assert shot.media_type == "image/jpeg" and shot.source == "steam"
+    raw, media_type, _ = screenshot._steam_screenshot(str(tmp_path), 620)
+    assert raw == b"new" and media_type == "image/jpeg"
     os.utime(new, (time.time() - 3600, time.time() - 3600))
     os.utime(old, (time.time() - 3600, time.time() - 3600))
     with pytest.raises(screenshot.ScreenshotError):
@@ -154,3 +154,31 @@ async def test_pairing_needs_network(plugin_env, monkeypatch):
     monkeypatch.setattr(main, "lan_ip", lambda: "127.0.0.1")
     assert "error" in await plugin.start_pairing()
     assert plugin.pairing is None
+
+
+@pytest.mark.asyncio
+async def test_demo_mode_replies_without_api(plugin_env, monkeypatch):
+    decky, main, plugin = plugin_env
+    await plugin._main()
+    plugin.settings.update({"demo_mode": True})  # and no API key
+
+    async def no_api(*args, **kwargs):
+        raise AssertionError("demo mode must not call the API")
+
+    async def fake_capture(*args):
+        return screenshot.Screenshot("image/jpeg", "A" * 4096, "steam", time.time(), 1280, 720)
+
+    monkeypatch.setattr(main, "stream_chat", no_api)
+    monkeypatch.setattr(main.screenshot, "capture", fake_capture)
+    monkeypatch.setattr("claude_deck.demo.CHUNK_DELAY_S", 0)
+    conv = await plugin.new_conversation(None)
+    rid = await run_and_wait(plugin, conv["id"], "Where is the key?", True, None)
+
+    done = [e for e in decky.events if e[0] == "claude_done"]
+    assert done and done[0][1] == rid
+    reply = done[0][2]
+    assert reply.startswith("Demo mode") and "Where is the key?" in reply and "1280×720 JPEG from steam" in reply
+    deltas = "".join(e[2] for e in decky.events if e[0] == "claude_delta")
+    assert deltas == reply
+    stored = plugin.history.get(conv["id"])["messages"]
+    assert [m["role"] for m in stored] == ["user", "assistant"] and stored[0]["has_image"]

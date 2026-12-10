@@ -11,6 +11,8 @@ def test_settings_defaults_and_masking(tmp_path):
     pub = s.public()
     assert pub["has_api_key"] is False
     assert pub["model"] == "claude-opus-5-5"
+    assert pub["demo_mode"] is False
+    assert s.update({"demo_mode": True})["demo_mode"] is True
 
     pub = s.update({"api_key": "  sk-ant-api03-abcdefghijklmnop  ", "model": "claude-haiku-5-5"})
     assert pub["has_api_key"] is True

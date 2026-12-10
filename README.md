@@ -74,6 +74,7 @@ Typing it on the on-screen keyboard isn't realistic.
 | **Reasoning effort** | *Low* (default) answers fastest. *Medium*/*High* think longer and cost more: use them for puzzles and builds. |
 | **Tell Claude which game I'm playing** | Adds the running game's name to each request, so "how do I beat this boss?" just works. |
 | **Test screenshot** | Checks that screenshots can be captured on your Deck (see below). |
+| **Demo mode** | Canned replies instead of Claude, with no API calls. For trying out the plugin without an API key. |
 | **Clear history** | Deletes all saved chats. |
 
 ### 5. Use it
@@ -109,6 +110,9 @@ In a game, press `…` → **Deck Assistant for Claude**, type a question and pr
 
 1. The plugin first tries to capture one frame from gamescope's PipeWire stream (`gst-launch-1.0 pipewiresrc …`).
 2. If that fails, it uses the newest Steam screenshot for the running game (press **Steam + R1**), if taken in the last 15 minutes.
+
+Either way the image is sent as a JPEG of at most 1280 pixels on its long side, the size of the Deck's own screen.
+Frames from a larger external display are scaled down, which keeps them under the API's 5 MB limit and uses fewer tokens.
 
 ⚙ → *Test screenshot* shows which method works on your Deck.
 
