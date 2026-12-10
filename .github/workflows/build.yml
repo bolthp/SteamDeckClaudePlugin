@@ -59,4 +59,6 @@ jobs:
             echo "Tag $TAG does not match package.json version $VERSION" >&2
             exit 1
           fi
-          gh release create "$TAG" out/*.zip --title "Deck Assistant for Claude $TAG" --notes-file RELEASE_NOTES.md
+          # --generate-notes appends GitHub's "Full Changelog" link to our notes.
+          gh release create "$TAG" out/*.zip --title "Deck Assistant for Claude $TAG" \
+            --notes "$(cat RELEASE_NOTES.md)" --generate-notes
