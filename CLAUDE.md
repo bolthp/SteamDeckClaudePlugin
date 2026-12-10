@@ -18,3 +18,10 @@ Deck Assistant for Claude: an unofficial Decky Loader plugin for chatting with C
 - English only for now (UI, errors, docs). Keep user-facing strings short: they show on a 7" screen.
 - Never store screenshots or API keys anywhere except the settings file. History holds text only.
 - Subprocesses must use `screenshot._clean_env`: Decky's bundled `LD_LIBRARY_PATH` breaks system binaries.
+
+## Workflow and releases
+- `master` holds released code only. Never push to `master` or push a tag without the user's OK.
+- Each task gets a branch and a PR to `master`. CI builds `deck-assistant-for-claude.zip` for every push: the user installs that artifact on the Deck to test. Record the user's manual checks in the PR and in `TODO.md`.
+- Debugging on the Deck: an agent there can read the plugin log (`~/homebrew/logs/deck-assistant-for-claude/`) and run check scripts. Scripts for it collect data only, and never send the plugin's `settings.json` (it holds the API key).
+- To release, on the branch rebased onto `master`: one commit `Release X.Y.Z` that bumps `version` in `package.json` and replaces the changes section of `RELEASE_NOTES.md` with this release's user-facing changes (a bold first sentence, then what changed for the user; link the PR). Tag `vX.Y.Z` on that commit and push the tag: CI checks the tag against `package.json` and publishes the release (`releases/latest` feeds *Install Plugin from URL*, so don't mark releases as pre-releases).
+- After the release, fast-forward `master` to the tag (`git push origin vX.Y.Z^{commit}:master`), so `master` points at the tagged commit; GitHub then marks the PR merged.
