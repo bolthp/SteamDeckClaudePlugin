@@ -1,3 +1,6 @@
+> [!WARNING]
+> **Alpha: early development.** Expect bugs and breaking changes. Install it only to help test and develop it.
+
 Unofficial Decky Loader plugin: ask Claude about the game you're playing, right from the Steam Deck Quick Access Menu.
 
 **Install:** Decky → Settings → Developer → *Install Plugin from URL*:

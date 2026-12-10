@@ -4,6 +4,11 @@ A [Decky Loader](https://decky.xyz) plugin to ask Claude questions without leavi
 open the Quick Access Menu (`…` button), type a question, and optionally attach a screenshot of the
 current frame.
 
+> [!WARNING]
+> **Alpha: early development.** Features are incomplete and mostly untested on real Steam Decks.
+> Expect bugs, breaking changes between versions and lost chat history.
+> Install it only if you want to help test and develop it, and please [report issues](https://github.com/bolthp/SteamDeckClaudePlugin/issues).
+
 > Unofficial community plugin. It is not made or endorsed by Anthropic or Valve.
 
 ## Features
