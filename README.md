@@ -11,18 +11,34 @@ current frame.
 
 > Unofficial community plugin. It is not made or endorsed by Anthropic or Valve.
 
+## Project status: alpha
+
+This is the very start of development. The code passes its automated tests, but answers from Claude,
+screenshot capture in games and key entry from a phone still need testing on real Steam Decks.
+Settings and the way history is stored may change between versions.
+
+### How to help
+
+- Install it and turn on **Demo mode** (⚙): it tries out the chat with canned replies, no API key needed.
+- In a game, run ⚙ → **Test screenshot** and note what it says.
+- If you have a Claude API key, ask it real questions.
+- Tell us what works and what doesn't in [Issues](https://github.com/bolthp/SteamDeckClaudePlugin/issues):
+  your Decky Loader version, what you did, and the plugin log from `~/homebrew/logs/deck-assistant-for-claude/`
+  (look through it for anything private before posting).
+
 ## Features
 
 - **Chat in the Quick Access Menu.** The answer streams in as it is written, and you can stop it.
 - **Screenshot in the request.** "📷 Send with screenshot" attaches the current game frame, for questions like "what should I do here?"
 - **Game context.** Claude is told which game is running, so you don't have to name it.
 - **History.** Chats are saved per game and survive reboots. You can browse, switch and delete them (X button).
-- **Settings:** API key, model (Claude Opus 5.5 / Sonnet 5.5 / Haiku 5.5), reasoning effort, and game context on/off.
+- **Settings:** API key, model (Claude Opus 5.5 / Sonnet 5.5 / Haiku 5.5), reasoning effort, game context on/off, and Demo mode.
 
 ## Requirements
 
 - Steam Deck (SteamOS, Game Mode) with [Decky Loader](https://decky.xyz) installed.
 - A Claude API key (see [Setup](#1-get-a-claude-api-key)). API usage is billed to your Claude Console account.
+  To only try the plugin, Demo mode works without one.
 
 ## Setup
 
